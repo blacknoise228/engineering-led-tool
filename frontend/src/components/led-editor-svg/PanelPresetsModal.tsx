@@ -378,23 +378,6 @@ export default function PanelPresetsModal({
                         <span>{t('panels.addToSchemaShort')}</span>
                       </button>
                     )}
-                    {!isCreatingNew && onSelectPreset && (
-                      <button
-                        type="button"
-                        onClick={() => {
-                          onSelectPreset(selectedId);
-                          showToast(t('panels.selectedToast', { name: formName }));
-                          onClose();
-                        }}
-                        className="px-3 py-1.5 rounded-lg bg-[#1a1d2b] hover:bg-[#222638] text-neutral-300 hover:text-white text-xs font-medium border border-white/[0.1] transition flex items-center gap-1.5"
-                        title={t('panels.selectBtnTitle')}
-                      >
-                        <svg className="w-3.5 h-3.5 text-cyan-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-                          <polyline points="20 6 9 17 4 12" />
-                        </svg>
-                        <span>{t('panels.selectBtn')}</span>
-                      </button>
-                    )}
                   </div>
                 </div>
 
