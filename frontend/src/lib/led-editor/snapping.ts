@@ -1,26 +1,31 @@
-import { Panel } from "../led-editor-svg/types";
+import type { MutableRefObject } from "react";
+import type { Panel, Vec } from "../led-editor-svg/types";
 
-export type XEdge = 'L' | 'R'; type YEdge = 'T' | 'B';
+export type XEdge = 'L' | 'R';
+export type YEdge = 'T' | 'B';
+
+export type SnapLockState = {
+    x: {
+        kind: 'edge' | 'grid';
+        mId: string;
+        mEdge: XEdge;
+        target: number;
+    } | null;
+    y: {
+        kind: 'edge' | 'grid';
+        mId: string;
+        mEdge: YEdge;
+        target: number;
+    } | null;
+};
 
 export function snapFunc(
     panels: Panel[],
-    snapLock: React.RefObject<{
-        x: {
-            kind: "edge" | "grid";
-            mId: string;
-            mEdge: XEdge;
-            target: number;
-        } | null;
-        y: {
-            kind: "edge" | "grid";
-            mId: string;
-            mEdge: YEdge;
-            target: number;
-        } | null;
-    }>,
+    snapLock: MutableRefObject<SnapLockState>,
     ids: Set<string>,
     rawDx: number,
-    rawDy: number
+    rawDy: number,
+    starts: Record<string, Vec>
 ) {
     const GRID = 10;
     const SNAP_EDGE_IN = 5, SNAP_EDGE_OUT = 10;
@@ -33,9 +38,18 @@ export function snapFunc(
     const overlap1D = (a0: number, a1: number, b0: number, b1: number) =>
         Math.max(0, Math.min(a1, b1) - Math.max(a0, b0));
 
-    const moving = panels.filter(p => ids.has(p.id));
+    const moving: Panel[] = [];
+    const others: Panel[] = [];
+    for (const p of panels) {
+        if (ids.has(p.id)) {
+            const startPos = starts[p.id];
+            moving.push(startPos ? { ...p, x: startPos.x, y: startPos.y } : p);
+        } else {
+            others.push(p);
+        }
+    }
+
     if (!moving.length) return { dx: rawDx, dy: rawDy };
-    const others = panels.filter(p => !ids.has(p.id));
 
     type CandX = {
         kind: 'edge' | 'grid';

@@ -37,7 +37,7 @@ import {
 import type { CableEx, CardInstance, Panel, Tool, Vec, ScreenGroup, WiringPage, MaskPage, PanelClipboardData, MaskLogoConfig } from '@/lib/led-editor-svg/types';
 import { DEFAULT_MASK_LOGO_CONFIG } from '@/lib/led-editor-svg/types';
 import { exportPNGFunc } from '@/lib/led-editor/export-png';
-import { snapFunc } from '@/lib/led-editor/snapping';
+import { snapFunc, type SnapLockState } from '@/lib/led-editor/snapping';
 import { computeLabels } from '@/lib/led-editor/labels';
 import { useHotkeys } from '@/lib/led-editor/hotkeys';
 import { TEXTURES } from '@/lib/led-editor-svg/textures';
@@ -226,6 +226,7 @@ export default function EditorApp() {
   // групповой драг
   const dragGroup = useRef<null | {
     ids: string[];
+    selSet: Set<string>;
     startClient: Vec;
     starts: Record<string, Vec>;
   }>(null);
@@ -707,19 +708,15 @@ export default function EditorApp() {
     kindY?: 'edge' | 'grid';
   } | null>(null);
 
-  type XEdge = 'L' | 'R'; type YEdge = 'T' | 'B';
-  const snapLock = useRef<{
-    x: { kind: 'edge' | 'grid'; mId: string; mEdge: XEdge; target: number } | null;
-    y: { kind: 'edge' | 'grid'; mId: string; mEdge: YEdge; target: number } | null;
-  }>({ x: null, y: null });
+  const snapLock = useRef<SnapLockState>({ x: null, y: null });
 
   const applySnapToDelta = useCallback(
-    (ids: Set<string>, rawDx: number, rawDy: number) => {
+    (ids: Set<string>, rawDx: number, rawDy: number, starts: Record<string, Vec>) => {
       if (!snapEnabled) {
         setWiringSnapGuides(null);
         return { dx: rawDx, dy: rawDy };
       }
-      const res = snapFunc(panels, snapLock, ids, rawDx, rawDy);
+      const res = snapFunc(panels, snapLock, ids, rawDx, rawDy, starts);
       if (snapLock.current.x || snapLock.current.y) {
         setWiringSnapGuides({
           x: snapLock.current.x ? snapLock.current.x.target : null,
@@ -929,7 +926,7 @@ export default function EditorApp() {
     pushHistory();
     const starts: Record<string, Vec> = {};
     for (const p of panels) if (nextSel.has(p.id)) starts[p.id] = { x: p.x, y: p.y };
-    dragGroup.current = { ids: Array.from(nextSel), startClient: { x: e.clientX, y: e.clientY }, starts };
+    dragGroup.current = { ids: Array.from(nextSel), selSet: nextSel, startClient: { x: e.clientX, y: e.clientY }, starts };
   }, [tool, draft, panelsById, selectedPanels, panels, addCable, pushHistory, selectedCard]);
 
   // ======== CABLE CLICK ========
