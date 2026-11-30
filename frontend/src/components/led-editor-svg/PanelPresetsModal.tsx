@@ -351,13 +351,13 @@ export default function PanelPresetsModal({
                         type="button"
                         onClick={handleStartNew}
                         className="px-3 py-1.5 rounded-lg bg-cyan-600/20 hover:bg-cyan-600/30 text-cyan-300 text-xs font-medium border border-cyan-500/30 transition flex items-center gap-1.5"
-                        title="Создать новую панель"
+                        title={t('panels.createBtnTitle')}
                       >
                         <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
                           <line x1="12" y1="5" x2="12" y2="19" />
                           <line x1="5" y1="12" x2="19" y2="12" />
                         </svg>
-                        <span>+ Создать панель</span>
+                        <span>{t('panels.createBtn')}</span>
                       </button>
                     )}
                     {!isCreatingNew && onAddPanelToCanvas && (
@@ -365,17 +365,17 @@ export default function PanelPresetsModal({
                         type="button"
                         onClick={() => {
                           onAddPanelToCanvas(selectedId);
-                          showToast(`Панель "${formName}" добавлена на схему`);
+                          showToast(t('panels.addedToSchemaToast', { name: formName }));
                           onClose();
                         }}
                         className="px-3 py-1.5 rounded-lg bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-300 text-xs font-medium border border-emerald-500/30 transition flex items-center gap-1.5"
-                        title="Добавить панель в текущую схему"
+                        title={t('panels.addToSchemaTitle')}
                       >
                         <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
                           <line x1="12" y1="5" x2="12" y2="19" />
                           <line x1="5" y1="12" x2="19" y2="12" />
                         </svg>
-                        <span>+ В схему</span>
+                        <span>{t('panels.addToSchemaShort')}</span>
                       </button>
                     )}
                     {!isCreatingNew && onSelectPreset && (
@@ -383,16 +383,16 @@ export default function PanelPresetsModal({
                         type="button"
                         onClick={() => {
                           onSelectPreset(selectedId);
-                          showToast(`Выбрана модель: ${formName}`);
+                          showToast(t('panels.selectedToast', { name: formName }));
                           onClose();
                         }}
                         className="px-3 py-1.5 rounded-lg bg-[#1a1d2b] hover:bg-[#222638] text-neutral-300 hover:text-white text-xs font-medium border border-white/[0.1] transition flex items-center gap-1.5"
-                        title="Выбрать эту модель в селекторе"
+                        title={t('panels.selectBtnTitle')}
                       >
                         <svg className="w-3.5 h-3.5 text-cyan-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
                           <polyline points="20 6 9 17 4 12" />
                         </svg>
-                        <span>Выбрать</span>
+                        <span>{t('panels.selectBtn')}</span>
                       </button>
                     )}
                   </div>
@@ -624,7 +624,7 @@ export default function PanelPresetsModal({
                           type="button"
                           onClick={() => {
                             onAddPanelToCanvas(selectedId);
-                            showToast(language === 'en' ? `Panel "${formName}" added to schema` : `Панель "${formName}" добавлена на схему`);
+                          showToast(t('panels.addedToSchemaToast', { name: formName }));
                             onClose();
                           }}
                           className="px-3.5 py-2.5 rounded-xl bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-300 text-xs font-medium border border-emerald-500/30 transition active:scale-[0.98] flex items-center gap-1.5"

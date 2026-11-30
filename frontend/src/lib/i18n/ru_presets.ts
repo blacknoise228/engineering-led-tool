@@ -16,6 +16,15 @@ export const ruPresets = {
   'presets.createAndSave': 'Создать и сохранить',
   'presets.createPreset': 'Создать прессет',
   'presets.confirmDelete': 'Подтвердить',
+  'presets.invalidFile': 'Файл не содержит список пресетов',
+  'presets.noValidEntries': 'Не найдено корректных записей в файле',
+  'presets.modelsLoaded': 'Загружено моделей: {count}',
+  'presets.jsonReadError': 'Ошибка чтения JSON файла',
+  'presets.exported': 'Экспортировано: {file}',
+  'presets.exportError': 'Ошибка экспорта файла',
+  'presets.configFileTitle': 'Файл конфигурации: {path}',
+  'presets.duplicateTitle': 'Дублировать модель',
+  'presets.deleteTitle': 'Удалить модель',
 
   // Panel Presets Modal
   'panels.modalTitle': 'Управление прессетами LED панелей',
@@ -49,7 +58,13 @@ export const ruPresets = {
   'panels.aspect': 'Соотношение: {ratio}:1',
   'panels.weightCalc': 'Вес: {weight} кг',
   'panels.addToSchema': 'Добавить в схему',
+  'panels.addToSchemaShort': '+ В схему',
   'panels.addToSchemaTitle': 'Добавить панель в схему',
+  'panels.createBtnTitle': 'Создать новую панель',
+  'panels.selectBtn': 'Выбрать',
+  'panels.selectBtnTitle': 'Выбрать эту модель в селекторе',
+  'panels.addedToSchemaToast': 'Панель "{name}" добавлена на схему',
+  'panels.selectedToast': 'Выбрана модель: {name}',
   'panels.copy': 'Копия',
 
   // Card Presets Modal

@@ -16,6 +16,15 @@ export const enPresets = {
   'presets.createAndSave': 'Create & save',
   'presets.createPreset': 'Create preset',
   'presets.confirmDelete': 'Confirm',
+  'presets.invalidFile': 'File does not contain a list of presets',
+  'presets.noValidEntries': 'No valid entries found in file',
+  'presets.modelsLoaded': 'Loaded models: {count}',
+  'presets.jsonReadError': 'Error reading JSON file',
+  'presets.exported': 'Exported: {file}',
+  'presets.exportError': 'Error exporting file',
+  'presets.configFileTitle': 'Configuration file: {path}',
+  'presets.duplicateTitle': 'Duplicate model',
+  'presets.deleteTitle': 'Delete model',
 
   // Panel Presets Modal
   'panels.modalTitle': 'LED Panel Presets Manager',
@@ -49,7 +58,13 @@ export const enPresets = {
   'panels.aspect': 'Aspect ratio: {ratio}:1',
   'panels.weightCalc': 'Weight: {weight} kg',
   'panels.addToSchema': 'Add to schema',
+  'panels.addToSchemaShort': '+ To schema',
   'panels.addToSchemaTitle': 'Add panel to schema',
+  'panels.createBtnTitle': 'Create new panel',
+  'panels.selectBtn': 'Select',
+  'panels.selectBtnTitle': 'Select this model in selector',
+  'panels.addedToSchemaToast': 'Panel "{name}" added to schema',
+  'panels.selectedToast': 'Selected model: {name}',
   'panels.copy': 'Copy',
 
   // Card Presets Modal

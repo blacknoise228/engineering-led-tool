@@ -141,7 +141,7 @@ export default function PresetsModalLayout<T extends BasePresetItem>({
     try {
       const parsed = JSON.parse(content);
       if (!Array.isArray(parsed) || parsed.length === 0) {
-        showToast('Файл не содержит список пресетов');
+        showToast(t('presets.invalidFile'));
         return;
       }
       const valid: T[] = [];
@@ -152,13 +152,13 @@ export default function PresetsModalLayout<T extends BasePresetItem>({
         }
       });
       if (valid.length === 0) {
-        showToast('Не найдено корректных записей в файле');
+        showToast(t('presets.noValidEntries'));
         return;
       }
       await onImportItems(valid, sourcePath);
-      showToast(`Загружено моделей: ${valid.length}`);
+      showToast(t('presets.modelsLoaded', { count: valid.length }));
     } catch {
-      showToast('Ошибка чтения JSON файла');
+      showToast(t('presets.jsonReadError'));
     }
   };
 
@@ -189,10 +189,11 @@ export default function PresetsModalLayout<T extends BasePresetItem>({
       const content = JSON.stringify(items, null, 2);
       const savedPath = await saveDesktopDialog(defaultFileName, content);
       if (savedPath) {
-        showToast(`Экспортировано: ${savedPath.split(/[\\/]/).pop()}`);
+        const exportedFile = savedPath.split(/[\\\/]/).pop() || savedPath;
+        showToast(t('presets.exported', { file: exportedFile }));
       }
     } catch {
-      showToast('Ошибка экспорта файла');
+      showToast(t('presets.exportError'));
     }
   };
 
@@ -218,7 +219,7 @@ export default function PresetsModalLayout<T extends BasePresetItem>({
                   {filePath && (
                     <span
                       className={`text-[10px] font-mono bg-white/[0.05] border border-white/[0.08] px-2 py-0.5 rounded truncate max-w-[260px] ${accent.fileText}`}
-                      title={`Файл конфигурации: ${filePath}`}
+                      title={t('presets.configFileTitle', { path: filePath })}
                     >
                       {filePath.split(/[\\/]/).pop() || defaultFileName}
                     </span>
@@ -322,7 +323,7 @@ export default function PresetsModalLayout<T extends BasePresetItem>({
                                 onDuplicate(p);
                               }}
                               className="p-1.5 rounded-lg text-neutral-400 hover:text-white hover:bg-white/10 transition"
-                              title="Дублировать модель"
+                              title={t('presets.duplicateTitle')}
                             >
                               <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                                 <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
@@ -338,7 +339,7 @@ export default function PresetsModalLayout<T extends BasePresetItem>({
                                 onSetConfirmDeleteId(p.id);
                               }}
                               className="p-1.5 rounded-lg text-neutral-400 hover:text-red-400 hover:bg-red-500/10 transition"
-                              title="Удалить модель"
+                              title={t('presets.deleteTitle')}
                             >
                               ✕
                             </button>
@@ -367,8 +368,8 @@ export default function PresetsModalLayout<T extends BasePresetItem>({
         open={Boolean(confirmDeleteId)}
         title={confirmDeleteTitle}
         description={confirmDeleteDescription}
-        confirmText="Удалить"
-        cancelText="Отмена"
+        confirmText={t('presets.confirmDelete')}
+        cancelText={t('presets.cancel')}
         onConfirm={onConfirmDelete}
         onClose={() => onSetConfirmDeleteId(null)}
       />
