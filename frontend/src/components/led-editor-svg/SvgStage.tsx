@@ -1,5 +1,5 @@
 'use client';
-import React, { useRef } from 'react';
+import React, { useRef, useCallback } from 'react';
 import { clamp } from '@/lib/led-editor-svg/utils';
 import type { Tool, Vec } from '@/lib/led-editor-svg/types';
 
@@ -18,35 +18,73 @@ export default function SvgStage(props: {
   const panning = useRef(false);
   const panStart = useRef<Vec>({ x: 0, y: 0 });
 
-  const onWheel = (e: React.WheelEvent<SVGSVGElement>) => {
+  const scaleRef = useRef(scale);
+  const panRef = useRef(pan);
+
+  // Sync refs during render execution
+  scaleRef.current = scale;
+  panRef.current = pan;
+
+  const handleWheel = useCallback((e: WheelEvent) => {
     e.preventDefault();
-    if (!svgRef.current) return;
-    const rect = svgRef.current.getBoundingClientRect();
-    const cx = e.clientX - rect.left, cy = e.clientY - rect.top;
-    const prev = scale;
-    const next = clamp(e.deltaY < 0 ? prev * 1.06 : prev / 1.06, 0.10, 4);
-    setPan(p => ({ x: cx - (cx - p.x) * (next / prev), y: cy - (cy - p.y) * (next / prev) }));
-    setScale(next);
-  };
+    const svgEl = svgRef.current;
+    if (!svgEl) return;
+    const rect = svgEl.getBoundingClientRect();
+    const cx = e.clientX - rect.left;
+    const cy = e.clientY - rect.top;
+
+    const prevScale = scaleRef.current;
+    const factor = e.deltaY < 0 ? 1.06 : 1 / 1.06;
+    const nextScale = clamp(prevScale * factor, 0.10, 4);
+
+    if (nextScale === prevScale) return;
+
+    const prevPan = panRef.current;
+    const scaleRatio = nextScale / prevScale;
+    const nextPan = {
+      x: cx - (cx - prevPan.x) * scaleRatio,
+      y: cy - (cy - prevPan.y) * scaleRatio,
+    };
+
+    scaleRef.current = nextScale;
+    panRef.current = nextPan;
+
+    setScale(nextScale);
+    setPan(nextPan);
+  }, [svgRef, setScale, setPan]);
+
+  const svgNodeRef = useRef<SVGSVGElement | null>(null);
+
+  const setSvgRef = useCallback((node: SVGSVGElement | null) => {
+    if (svgNodeRef.current) {
+      svgNodeRef.current.removeEventListener('wheel', handleWheel);
+    }
+    svgNodeRef.current = node;
+    svgRef.current = node;
+    if (node) {
+      node.addEventListener('wheel', handleWheel, { passive: false });
+    }
+  }, [handleWheel, svgRef]);
 
   const onMouseDown = (e: React.MouseEvent<SVGSVGElement>) => {
     if (e.button === 1 || e.shiftKey) {
       panning.current = true;
-      panStart.current = { x: e.clientX - pan.x, y: e.clientY - pan.y };
+      panStart.current = { x: e.clientX - panRef.current.x, y: e.clientY - panRef.current.y };
     }
   };
   const onMouseMove = (e: React.MouseEvent<SVGSVGElement>) => {
     if (!panning.current) return;
-    setPan({ x: e.clientX - panStart.current.x, y: e.clientY - panStart.current.y });
+    const nextPan = { x: e.clientX - panStart.current.x, y: e.clientY - panStart.current.y };
+    panRef.current = nextPan;
+    setPan(nextPan);
   };
   const onMouseUp = () => { panning.current = false; onPointerUp(); };
 
   return (
     <svg
-      ref={svgRef}
+      ref={setSvgRef}
       width="100%"
       height="100%"
-      onWheel={onWheel}
       onMouseDown={onMouseDown}
       onMouseMove={onMouseMove}
       onMouseUp={onMouseUp}
@@ -113,4 +151,3 @@ export default function SvgStage(props: {
     </svg>
   );
 }
-

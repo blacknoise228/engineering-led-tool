@@ -32,10 +32,11 @@ export function useHotkeys(
     } | null>) => void,
     dragGroup: React.RefObject<{
         ids: string[];
+        selSet: Set<string>;
         startClient: Vec;
         starts: Record<string, Vec>;
     } | null>,
-    applySnapToDelta: (ids: Set<string>, rawDx: number, rawDy: number) => {
+    applySnapToDelta: (ids: Set<string>, rawDx: number, rawDy: number, starts: Record<string, Vec>) => {
         dx: number;
         dy: number;
     },
@@ -74,13 +75,14 @@ export function useHotkeys(
             if (dg) {
                 const rawDx = (e.clientX - dg.startClient.x) / scale;
                 const rawDy = (e.clientY - dg.startClient.y) / scale;
-                const selSet = new Set(dg.ids);
+                const selSet = dg.selSet;
                 const isBypassed = e.altKey || snapEnabled === false;
-                const { dx, dy } = isBypassed ? { dx: rawDx, dy: rawDy } : applySnapToDelta(selSet, rawDx, rawDy);
-                setPanels(ps => ps.map(p => selSet.has(p.id)
-                    ? ({ ...p, x: dg.starts[p.id].x + dx, y: dg.starts[p.id].y + dy })
-                    : p
-                ));
+                const { dx, dy } = isBypassed ? { dx: rawDx, dy: rawDy } : applySnapToDelta(selSet, rawDx, rawDy, dg.starts);
+                setPanels(ps => ps.map(p => {
+                    if (!selSet.has(p.id)) return p;
+                    const startPos = dg.starts[p.id];
+                    return startPos ? ({ ...p, x: startPos.x + dx, y: startPos.y + dy }) : p;
+                }));
             }
         };
 
