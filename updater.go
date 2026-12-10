@@ -20,7 +20,7 @@ import (
 )
 
 const (
-	CurrentAppVersion = "1.3.1"
+	CurrentAppVersion = "1.3.2"
 	GitHubRepoOwner   = "blacknoise228"
 	GitHubRepoName    = "engineering-led-tool"
 	FallbackRepoName  = "ss-engineering-desktop"

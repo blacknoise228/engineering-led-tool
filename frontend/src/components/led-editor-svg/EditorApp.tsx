@@ -35,6 +35,7 @@ import {
   rectsIntersect, uid
 } from '@/lib/led-editor-svg/utils';
 import { mirrorPanels, type MirrorAxis } from '@/lib/led-editor-svg/mirror';
+import { getIncrementedGroupName } from '@/lib/led-editor-svg/group-name';
 import type { CableEx, CardInstance, Panel, Tool, Vec, ScreenGroup, WiringPage, MaskPage, PanelClipboardData, MaskLogoConfig } from '@/lib/led-editor-svg/types';
 import { DEFAULT_MASK_LOGO_CONFIG } from '@/lib/led-editor-svg/types';
 import { exportPNGFunc } from '@/lib/led-editor/export-png';
@@ -1666,14 +1667,17 @@ export default function EditorApp() {
       };
     });
 
+    const existingNamesLower = new Set(wiringScreenGroups.map(g => g.name.toLowerCase()));
     const groupsToClone: ScreenGroup[] = wiringScreenGroups
       .map(g => {
         const matching = g.panelIds.filter(id => selectedPanels.has(id));
         if (matching.length === 0) return null;
+        const nextName = getIncrementedGroupName(g.name, existingNamesLower);
+        existingNamesLower.add(nextName.toLowerCase());
         return {
           ...g,
           id: uid('screen'),
-          name: `${g.name} (copy)`,
+          name: nextName,
           panelIds: matching.map(oldId => idMap.get(oldId)!).filter(Boolean),
         };
       })
@@ -1862,15 +1866,16 @@ export default function EditorApp() {
           .map(oldId => idMap.get(oldId))
           .filter((id): id is string => Boolean(id));
 
+        if (mappedPanelIds.length === 0) return null;
+
         const canKeepId = isCutFirstPaste && g.isFullGroup && !targetExistingGroupIds.has(g.id);
         const newGroupId = canKeepId ? g.id : uid('screen');
 
         let groupName = g.name;
-        if (!isCutFirstPaste || targetExistingNames.has(g.name.toLowerCase())) {
-          if (targetExistingNames.has(g.name.toLowerCase())) {
-            groupName = `${g.name} (copy)`;
-          }
+        if (targetExistingNames.has(g.name.toLowerCase())) {
+          groupName = getIncrementedGroupName(g.name, targetExistingNames);
         }
+        targetExistingNames.add(groupName.toLowerCase());
 
         return {
           ...g,
@@ -1878,7 +1883,7 @@ export default function EditorApp() {
           name: groupName,
           panelIds: mappedPanelIds,
         };
-      }).filter(g => g.panelIds.length > 0);
+      }).filter((g): g is ScreenGroup => Boolean(g));
 
       if (pastedGroups.length > 0) {
         setWiringScreenGroups(prev => [...prev, ...pastedGroups]);
