@@ -34,6 +34,7 @@ import {
   boundsOfPanels, clientToStage,
   rectsIntersect, uid
 } from '@/lib/led-editor-svg/utils';
+import { mirrorPanels, type MirrorAxis } from '@/lib/led-editor-svg/mirror';
 import type { CableEx, CardInstance, Panel, Tool, Vec, ScreenGroup, WiringPage, MaskPage, PanelClipboardData, MaskLogoConfig } from '@/lib/led-editor-svg/types';
 import { DEFAULT_MASK_LOGO_CONFIG } from '@/lib/led-editor-svg/types';
 import { exportPNGFunc } from '@/lib/led-editor/export-png';
@@ -1627,6 +1628,23 @@ export default function EditorApp() {
     resetProjectState();
   }, [allPanels.length, cards.length, currentFilePath, resetProjectState]);
 
+  // ======== MIRROR SELECTED PANELS ========
+  const mirrorSelectedPanels = useCallback((axis: MirrorAxis) => {
+    if (!selectedPanels.size) return;
+    const { panels: nextPanels, changed } = mirrorPanels(panels, selectedPanels, axis);
+    if (!changed) return;
+    pushHistory();
+    setPanels(nextPanels);
+  }, [panels, selectedPanels, pushHistory, setPanels]);
+
+  const mirrorSelectedHorizontal = useCallback(() => {
+    mirrorSelectedPanels('horizontal');
+  }, [mirrorSelectedPanels]);
+
+  const mirrorSelectedVertical = useCallback(() => {
+    mirrorSelectedPanels('vertical');
+  }, [mirrorSelectedPanels]);
+
   // ======== DUPLICATE SELECTED PANELS ========
   const duplicateSelectedPanels = useCallback(() => {
     if (!selectedPanels.size) return;
@@ -2105,6 +2123,9 @@ export default function EditorApp() {
       }
 
       items.push({ type: 'separator' });
+      items.push({ id: 'mirror-h', label: t('menu.mirrorHorizontal'), onClick: mirrorSelectedHorizontal });
+      items.push({ id: 'mirror-v', label: t('menu.mirrorVertical'), onClick: mirrorSelectedVertical });
+      items.push({ type: 'separator' });
       items.push({ id: 'copy', label: t('menu.copy'), shortcut: 'Ctrl+C', onClick: copySelectedPanels });
       items.push({ id: 'cut', label: t('menu.cut'), shortcut: 'Ctrl+X', onClick: cutSelectedPanels });
       items.push({ id: 'dup', label: t('menu.duplicate'), shortcut: 'Ctrl+D', onClick: duplicateSelectedPanels });
@@ -2122,7 +2143,7 @@ export default function EditorApp() {
   }, [
     activeTab, selectedGroupIds, wiringPages, activeMaskPage, screenGroups, allPanels, onUpdateGroups,
     selectedPanels, wiringScreenGroups, clipboard, groupSelectedPanels, ungroupSelectedPanels,
-    onSelectWiringGroupPanels, copySelectedPanels, cutSelectedPanels, duplicateSelectedPanels,
+    onSelectWiringGroupPanels, mirrorSelectedHorizontal, mirrorSelectedVertical, copySelectedPanels, cutSelectedPanels, duplicateSelectedPanels,
     deleteSelected, pastePanels, selectAll, createMatrix, addScreenToMask, removeScreenFromMask, renameScreenGroup, t
   ]);
 
@@ -2433,6 +2454,8 @@ export default function EditorApp() {
           cutSelectedPanels={cutSelectedPanels}
           pastePanels={pastePanels}
           duplicateSelectedPanels={duplicateSelectedPanels}
+          onMirrorHorizontal={mirrorSelectedHorizontal}
+          onMirrorVertical={mirrorSelectedVertical}
           onGroupSelectedPanels={groupSelectedPanels}
           onUngroupSelectedPanels={ungroupSelectedPanels}
           onOpenAddScreenModal={() => setIsAddScreenModalOpen(true)}
