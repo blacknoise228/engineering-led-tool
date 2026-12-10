@@ -39,6 +39,8 @@ export const enNavTabs = {
   'toolbar.pasteTitle': 'Paste panels from clipboard (Ctrl+V)',
   'toolbar.duplicate': 'Duplicate',
   'toolbar.duplicateTitle': 'Duplicate (Ctrl+D)',
+  'toolbar.mirrorHorizontalTitle': 'Mirror horizontally',
+  'toolbar.mirrorVerticalTitle': 'Mirror vertically',
   'toolbar.delete': 'Delete selected (Delete)',
   'toolbar.snapping': 'Snap',
   'toolbar.snappingOn': 'Snapping: On (Hold Alt to bypass)',

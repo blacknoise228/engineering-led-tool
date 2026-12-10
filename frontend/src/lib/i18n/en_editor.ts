@@ -147,6 +147,8 @@ export const enEditor = {
   'menu.copy': 'Copy',
   'menu.cut': 'Cut',
   'menu.duplicate': 'Duplicate',
+  'menu.mirrorHorizontal': 'Mirror horizontally',
+  'menu.mirrorVertical': 'Mirror vertically',
   'menu.paste': 'Paste',
   'menu.selectAll': 'Select All',
   'menu.delete': 'Delete',

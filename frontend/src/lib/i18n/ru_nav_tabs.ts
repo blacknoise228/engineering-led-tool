@@ -39,6 +39,8 @@ export const ruNavTabs = {
   'toolbar.pasteTitle': 'Вставить панели из буфера (Ctrl+V)',
   'toolbar.duplicate': 'Дублировать',
   'toolbar.duplicateTitle': 'Дублировать (Ctrl+D)',
+  'toolbar.mirrorHorizontalTitle': 'Отразить по горизонтали',
+  'toolbar.mirrorVerticalTitle': 'Отразить по вертикали',
   'toolbar.delete': 'Удалить выбранное (Delete)',
   'toolbar.snapping': 'Привязка',
   'toolbar.snappingOn': 'Привязка: Вкл (Зажмите Alt для отключения)',

@@ -147,6 +147,8 @@ export const ruEditor = {
   'menu.copy': 'Копировать',
   'menu.cut': 'Вырезать',
   'menu.duplicate': 'Дублировать',
+  'menu.mirrorHorizontal': 'Отразить по горизонтали',
+  'menu.mirrorVertical': 'Отразить по вертикали',
   'menu.paste': 'Вставить',
   'menu.selectAll': 'Выделить всё',
   'menu.delete': 'Удалить',

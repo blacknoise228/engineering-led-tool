@@ -17,6 +17,8 @@ interface EditorToolbarProps {
   cutSelectedPanels: () => void;
   pastePanels: () => void;
   duplicateSelectedPanels: () => void;
+  onMirrorHorizontal?: () => void;
+  onMirrorVertical?: () => void;
   maskPages: MaskPage[];
   activeMaskPageId: string;
   switchMaskPage: (id: string) => void;
@@ -57,6 +59,8 @@ export default function EditorToolbar({
   cutSelectedPanels,
   pastePanels,
   duplicateSelectedPanels,
+  onMirrorHorizontal,
+  onMirrorVertical,
   maskPages,
   activeMaskPageId,
   switchMaskPage,
@@ -178,6 +182,41 @@ export default function EditorToolbar({
             >
               {t('toolbar.duplicate')}
             </button>
+            {(onMirrorHorizontal || onMirrorVertical) && (
+              <>
+                <div className="w-px h-3.5 bg-white/[0.1] mx-0.5" />
+                {onMirrorHorizontal && (
+                  <button
+                    type="button"
+                    onClick={onMirrorHorizontal}
+                    className="h-6 px-1.5 rounded text-[11px] font-medium bg-white/[0.06] hover:bg-white/[0.12] text-neutral-200 border border-white/[0.08] transition flex items-center justify-center"
+                    title={t('toolbar.mirrorHorizontalTitle')}
+                    aria-label={t('toolbar.mirrorHorizontalTitle')}
+                  >
+                    <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                      <path d="M12 3v18" strokeDasharray="2 2.5" />
+                      <path d="M9 6L3 12l6 6V6z" fill="currentColor" />
+                      <path d="M15 6l6 6-6 6V6z" />
+                    </svg>
+                  </button>
+                )}
+                {onMirrorVertical && (
+                  <button
+                    type="button"
+                    onClick={onMirrorVertical}
+                    className="h-6 px-1.5 rounded text-[11px] font-medium bg-white/[0.06] hover:bg-white/[0.12] text-neutral-200 border border-white/[0.08] transition flex items-center justify-center"
+                    title={t('toolbar.mirrorVerticalTitle')}
+                    aria-label={t('toolbar.mirrorVerticalTitle')}
+                  >
+                    <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                      <path d="M3 12h18" strokeDasharray="2 2.5" />
+                      <path d="M6 9l6-6 6 6H6z" fill="currentColor" />
+                      <path d="M6 15l6 6 6-6H6z" />
+                    </svg>
+                  </button>
+                )}
+              </>
+            )}
             <button
               onClick={deleteSelected}
               className="px-1.5 py-0.5 rounded text-[11px] bg-red-500/10 hover:bg-red-500/20 text-red-400 border border-red-500/20 transition"
